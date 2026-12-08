@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "Observation": {
+      "title": "Observation",
+      "description": "Een lesobservatie met metadata, categorie-accumulatie, tijdlijnsegmenten, lesdelen en logboekregels.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID van de eigenaar (aangemelde leerkracht/observator)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Huidige status van de observatiesessie",
+          "enum": ["running", "paused", "stopped"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Servertijdstip van aanmaak"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Servertijdstip van laatste update"
+        },
+        "totalElapsed": {
+          "type": "number",
+          "description": "Totale geregistreerde lestijd in milliseconden"
+        },
+        "lessonInfo": {
+          "type": "object",
+          "description": "Lesonderwerp, lesgever, observator, locatie en klasgroep"
+        },
+        "accum": {
+          "type": "array",
+          "description": "Geaccumuleerde tijd per categorie in milliseconden (lengte 4)"
+        },
+        "categories": {
+          "type": "array",
+          "description": "Configuratie van de 4 observatiecategorieën"
+        },
+        "timelineSegments": {
+          "type": "array",
+          "description": "Chronologische tijdlijnsegmenten"
+        },
+        "lessonParts": {
+          "type": "array",
+          "description": "Geregistreerde lesdelen met optionele benaming"
+        },
+        "logs": {
+          "type": "array",
+          "description": "Hiërarchisch observatielogboek (L1/L2/L3)"
+        }
+      },
+      "required": [
+        "ownerId",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "totalElapsed",
+        "lessonInfo",
+        "accum",
+        "categories",
+        "timelineSegments",
+        "lessonParts",
+        "logs"
+      ]
+    },
+    "SharedObservation": {
+      "title": "SharedObservation",
+      "description": "Alleen-lezen gedeelde momentopname van een lesobservatie toegankelijk via een unieke deellink.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID van de oorspronkelijke eigenaar die de deellink heeft aangemaakt",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status van de gedeelde observatie",
+          "enum": ["running", "paused", "stopped"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Servertijdstip van aanmaak van de deellink"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Servertijdstip van laatste update van de deellink"
+        },
+        "totalElapsed": {
+          "type": "number",
+          "description": "Totale geregistreerde lestijd in milliseconden"
+        },
+        "lessonInfo": {
+          "type": "object",
+          "description": "Lesonderwerp, lesgever, observator, locatie en klasgroep"
+        },
+        "accum": {
+          "type": "array",
+          "description": "Geaccumuleerde tijd per categorie in milliseconden (lengte 4)"
+        },
+        "categories": {
+          "type": "array",
+          "description": "Configuratie van de 4 observatiecategorieën"
+        },
+        "timelineSegments": {
+          "type": "array",
+          "description": "Chronologische tijdlijnsegmenten"
+        },
+        "lessonParts": {
+          "type": "array",
+          "description": "Geregistreerde lesdelen met optionele benaming"
+        },
+        "logs": {
+          "type": "array",
+          "description": "Hiërarchisch observatielogboek (L1/L2/L3)"
+        }
+      },
+      "required": [
+        "ownerId",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "totalElapsed",
+        "lessonInfo",
+        "accum",
+        "categories",
+        "timelineSegments",
+        "lessonParts",
+        "logs"
+      ]
+    },
+    "ObservationTemplate": {
+      "title": "ObservationTemplate",
+      "description": "Herbruikbaar (eventueel gedeeltelijk ingevuld) sjabloon met veelvoorkomende lesgegevens en categorieën voor het profiel van de observator.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID van de eigenaar (aangemelde leerkracht/observator)",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Naam van het sjabloon",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "lessonInfo": {
+          "type": "object",
+          "description": "Gedeeltelijke of volledige lesgegevens (lesonderwerp, lesgever, observator, locatie, klasgroep)"
+        },
+        "categories": {
+          "type": "array",
+          "description": "Configuratie van de 4 observatiecategorieën"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Servertijdstip van aanmaak"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Servertijdstip van laatste update"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "lessonInfo",
+        "categories",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/observations/{observationId}": {
+      "schema": {
+        "$ref": "#/entities/Observation"
+      },
+      "description": "Privé-observaties van de aangemelde leerkracht of observator."
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": {
+        "$ref": "#/entities/ObservationTemplate"
+      },
+      "description": "Opgeslagen sjablonen van de aangemelde observator om veelvoorkomende lesgegevens snel in te vullen."
+    },
+    "/sharedObservations/{shareId}": {
+      "schema": {
+        "$ref": "#/entities/SharedObservation"
+      },
+      "description": "Gedeelde lesobservaties toegankelijk via een unieke deellink; alleen de maker kan wijzigen of verwijderen."
+    }
+  }
+}

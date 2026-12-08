@@ -1,0 +1,6 @@
+{
+  "name": "Lestimer & Observatie",
+  "description": "Interactieve lestimer en observatietool voor het registreren van tijdverdeling, lesdelen, tijdlijnsegmenten en observatienotities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

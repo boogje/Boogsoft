@@ -1,0 +1,315 @@
+/* ============================================================
+   ALGEMENE LAYOUT
+   ============================================================ */
+
+body {
+  font-family: Arial, sans-serif;
+  background: #1e1e1e;
+  color: #ddd;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  text-align: center;
+  margin: 15px 0;
+  font-size: 1.4em;
+  color: #fff;
+}
+
+/* ============================================================
+   CONFIG PANEL
+   ============================================================ */
+
+#configPanel {
+  background: #222;
+  padding: 20px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+#configPanel h2 {
+  margin-top: 0;
+  font-size: 1.3em;
+  color: #fff;
+}
+
+#configPanel label {
+  font-size: 0.95em;
+  opacity: 0.8;
+}
+
+#configPanel input {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0 18px 0;
+  border: 1px solid #555;
+  background: #111;
+  color: white;
+  border-radius: 8px;
+}
+
+#configStartBtn {
+  width: 100%;
+  padding: 15px;
+  font-size: 1.2em;
+  background: #4caf50;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: none;
+}
+
+aside {
+  height: 100%;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+@media (min-width: 900px) {
+  body {
+    flex-direction: row;
+  }
+  main {
+    width: 64%;
+  }
+  aside {
+    width: 36%;
+    padding-left: 12px;
+  }
+}
+
+#total {
+  text-align: center;
+  font-size: 2.6em;
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+
+#timelineWrapper {
+  margin: 20px 0;
+}
+
+#timelineLabels {
+  display: flex;
+  height: 22px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  font-size: 0.88em;
+}
+
+.timelineLabel {
+  background: rgba(255, 255, 255, 0.14);
+  text-align: center;
+  color: #fff;
+  padding: 2px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#timeline {
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #222;
+  display: flex;
+}
+
+.seg {
+  height: 100%;
+  transition: width 0.25s linear;
+}
+
+/* ============================================================
+   CATEGORIEKNOPPEN
+   ============================================================ */
+
+.cat {
+  position: relative;
+  padding: 18px 16px 24px 16px;
+  margin: 12px 0;
+  border-radius: 14px;
+  cursor: pointer;
+  background: #333;
+}
+
+.cat.active {
+  transform: scale(1.03);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  opacity: 0.45;
+  transition: width 0.25s linear;
+}
+
+.label {
+  font-size: 1.3em;
+  font-weight: bold;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 4px;
+}
+
+.desc {
+  font-size: 0.95em;
+  opacity: 0.85;
+  position: relative;
+  z-index: 2;
+}
+
+.time {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  font-size: 2em;
+  font-weight: bold;
+  z-index: 2;
+}
+
+.perc {
+  position: absolute;
+  left: 16px;
+  top: 10px;
+  font-size: 1em;
+  font-weight: bold;
+  padding: 3px 9px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 6px;
+  z-index: 3;
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+  flex-wrap: wrap;
+}
+
+button {
+  flex: 1;
+  padding: 15px;
+  font-size: 1.15em;
+  border: none;
+  border-radius: 10px;
+}
+
+#startBtn {
+  background: #4caf50;
+  color: white;
+  font-size: 1.5em;
+}
+
+#pauseBtn {
+  background: #ff9800;
+  color: black;
+}
+
+#stopBtn {
+  background: #66bb6a;
+  color: white;
+}
+
+#resetBtn {
+  background: #d32f2f;
+  color: white;
+}
+
+/* ============================================================
+   NOTITIES
+   ============================================================ */
+
+#noteInput {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 8px;
+  color: white;
+}
+
+#noteBtn {
+  background: #555;
+  color: white;
+  width: 100%;
+}
+
+/* ============================================================
+   LOGBOEK
+   ============================================================ */
+
+#log {
+  background: #111;
+  padding: 12px;
+  font-family: monospace;
+  border-radius: 10px;
+  font-size: 0.98em;
+}
+
+.logL1 {
+  font-weight: bold;
+  color: #fff;
+  margin-top: 12px;
+  padding: 4px 0;
+}
+
+.logL2 {
+  padding-left: 20px;
+  color: #ddd;
+  margin: 3px 0;
+}
+
+.logL3 {
+  padding-left: 40px;
+  color: #ccc;
+  margin: 2px 0;
+}
+
+/* ============================================================
+   EXPORT
+   ============================================================ */
+
+#exportSection {
+  display: none;
+  margin-top: 20px;
+}
+
+#copyBtn,
+#downloadBtn {
+  padding: 12px;
+  background: #444;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  width: 48%;
+}

@@ -1,0 +1,256 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShareId(id) {
+      return isValidId(id) && id.size() >= 16;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidLessonInfo(info) {
+      return info is map &&
+        info.keys().hasAll(['title', 'teacher', 'observer', 'location']) &&
+        info.keys().hasOnly(['title', 'teacher', 'observer', 'location', 'classGroup']) &&
+        info.title is string && info.title.size() >= 1 && info.title.size() <= 160 &&
+        info.teacher is string && info.teacher.size() >= 1 && info.teacher.size() <= 160 &&
+        info.observer is string && info.observer.size() <= 160 &&
+        info.location is string && info.location.size() <= 160 &&
+        (!('classGroup' in info) || (info.classGroup is string && info.classGroup.size() <= 160));
+    }
+
+    function isValidTemplateLessonInfo(info) {
+      return info is map &&
+        info.keys().hasAll(['title', 'teacher', 'observer', 'location']) &&
+        info.keys().hasOnly(['title', 'teacher', 'observer', 'location', 'classGroup']) &&
+        info.title is string && info.title.size() <= 160 &&
+        info.teacher is string && info.teacher.size() <= 160 &&
+        info.observer is string && info.observer.size() <= 160 &&
+        info.location is string && info.location.size() <= 160 &&
+        (!('classGroup' in info) || (info.classGroup is string && info.classGroup.size() <= 160));
+    }
+
+    function isValidObservation(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'status',
+          'createdAt',
+          'updatedAt',
+          'totalElapsed',
+          'lessonInfo',
+          'accum',
+          'categories',
+          'timelineSegments',
+          'lessonParts',
+          'logs'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'status',
+          'createdAt',
+          'updatedAt',
+          'totalElapsed',
+          'lessonInfo',
+          'accum',
+          'categories',
+          'timelineSegments',
+          'lessonParts',
+          'logs'
+        ]) &&
+        data.ownerId is string &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.status in ['running', 'paused', 'stopped'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.totalElapsed is number &&
+        data.totalElapsed >= 0 &&
+        data.totalElapsed <= 86400000 &&
+        isValidLessonInfo(data.lessonInfo) &&
+        data.accum is list &&
+        data.accum.size() == 4 &&
+        data.accum[0] is number && data.accum[0] >= 0 &&
+        data.accum[1] is number && data.accum[1] >= 0 &&
+        data.accum[2] is number && data.accum[2] >= 0 &&
+        data.accum[3] is number && data.accum[3] >= 0 &&
+        data.categories is list &&
+        data.categories.size() == 4 &&
+        data.categories[0] is map &&
+        data.timelineSegments is list &&
+        data.timelineSegments.size() <= 500 &&
+        (data.timelineSegments.size() == 0 || data.timelineSegments[0] is map) &&
+        data.lessonParts is list &&
+        data.lessonParts.size() <= 200 &&
+        (data.lessonParts.size() == 0 || data.lessonParts[0] is map) &&
+        data.logs is list &&
+        data.logs.size() <= 1000 &&
+        (data.logs.size() == 0 || data.logs[0] is map);
+    }
+
+    function isValidTemplate(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'lessonInfo',
+          'categories',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'lessonInfo',
+          'categories',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 120 &&
+        isValidTemplateLessonInfo(data.lessonInfo) &&
+        data.categories is list &&
+        data.categories.size() == 4 &&
+        data.categories[0] is map &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/observations/{observationId} {
+      allow get: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(observationId);
+      allow list: if isOwner(userId) && isVerified() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+        isVerified() &&
+        isValidId(userId) &&
+        isValidId(observationId) &&
+        isValidObservation(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isVerified() &&
+        isValidId(userId) &&
+        isValidId(observationId) &&
+        isValidObservation(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'updatedAt',
+            'totalElapsed',
+            'lessonInfo',
+            'accum',
+            'categories',
+            'timelineSegments',
+            'lessonParts',
+            'logs'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['lessonParts', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(observationId);
+    }
+
+    match /users/{userId}/templates/{templateId} {
+      allow get: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(templateId);
+      allow list: if isOwner(userId) && isVerified() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isOwner(userId) &&
+        isVerified() &&
+        isValidId(userId) &&
+        isValidId(templateId) &&
+        isValidTemplate(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isVerified() &&
+        isValidId(userId) &&
+        isValidId(templateId) &&
+        isValidTemplate(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'lessonInfo',
+          'categories',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isVerified() && isValidId(userId) && isValidId(templateId);
+    }
+
+    match /sharedObservations/{shareId} {
+      // Anyone with the exact unguessable shareId link (>= 16 chars) may read a shared observation; listing is forbidden.
+      allow get: if isValidShareId(shareId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isVerified() &&
+        isValidShareId(shareId) &&
+        isValidObservation(incoming(), request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isVerified() &&
+        isValidShareId(shareId) &&
+        isOwner(existing().ownerId) &&
+        isValidObservation(incoming(), existing().ownerId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'updatedAt',
+          'totalElapsed',
+          'lessonInfo',
+          'accum',
+          'categories',
+          'timelineSegments',
+          'lessonParts',
+          'logs'
+        ]);
+
+      allow delete: if isSignedIn() &&
+        isVerified() &&
+        isValidShareId(shareId) &&
+        isOwner(existing().ownerId);
+    }
+  }
+}
